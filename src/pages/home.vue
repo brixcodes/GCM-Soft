@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard-layout d-flex h-100">
-  <section class="section-left pa-1 overflow-y-auto bg-gradient">
+    <section class="section-left pa-1 overflow-y-auto bg-gradient">
       <v-card dark elevation="0" class="pa-4 mt-5 bg-transparent overflow-y-auto">
         <div class="text-h3 text-white mb-3 text-center">Chiffre d'affaires total</div>
 
@@ -45,7 +45,7 @@
       </v-card>
     </section>
 
-  <section class="section-right pa-6 overflow-y-auto">
+    <section class="section-right pa-6 overflow-y-auto">
       <v-overlay :model-value="loading" class="align-center justify-center">
         <v-progress-circular indeterminate size="64" color="primary" />
       </v-overlay>
@@ -638,8 +638,13 @@ onMounted(loadDashboardStats)
 
 /* Responsive adjustments */
 @media (max-width: 1200px) {
-  .section-left { inline-size: 35%; }
-  .section-right { inline-size: calc(100% - 35%); }
+  .section-left {
+    inline-size: 35%;
+  }
+
+  .section-right {
+    inline-size: calc(100% - 35%);
+  }
 }
 
 @media (max-width: 900px) {
