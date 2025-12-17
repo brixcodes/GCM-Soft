@@ -9,7 +9,20 @@ import { themes } from './theme'
 // Styles
 
 import '@core/scss/template/libs/vuetify/index.scss'
-import 'vuetify-sonner/style.css'
+// `vuetify-sonner` styles are optional. Import dynamically via CommonJS require
+// to avoid Vite/Rollup failing the build when the package is not installed.
+// To enable Sonner styles, install the package: `pnpm add vuetify-sonner`
+try {
+  // Use createRequire to be safe in ESM context
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { createRequire } = await import('module')
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const require = createRequire(import.meta.url)
+  try { require('vuetify-sonner/style.css') } catch (e) { /* ignore if not installed */ }
+} catch (err) {
+  // In environments where dynamic import is restricted, skip optional styles
+}
+
 import 'vuetify/styles'
 
 export default function (app: App) {
