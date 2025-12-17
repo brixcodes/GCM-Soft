@@ -1,6 +1,6 @@
-// src/lib/api/hospital-api.ts
+// src/lib/api/hospital-api.ts (version complète avec accueil)
 
-import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
 
 // ====================== CONFIG ======================
 const API_CONFIG = {
@@ -14,6 +14,8 @@ const API_ENDPOINTS = {
   RECETTES: { BASE: '/recettes', BY_ID: (numero: number) => `/recettes/${numero}` },
   CONSULTATIONS: { BASE: '/consultations', BY_ID: (num: number) => `/consultations/${num}` },
   PHARMACIE_A_FACTURER: { BASE: '/pharmacie-a-facturer', BY_ID: (id: number) => `/pharmacie-a-facturer/${id}` },
+  ACCUEIL: { BASE: '/accueil', BY_CODE: (code: string) => `/accueil/${code}` },
+  STATS: { BASE: '/stats/dashboard' },
 } as const
 
 // ====================== MODELS ======================
@@ -133,6 +135,46 @@ export interface PharmacieAFacturer {
   source?: string
 }
 
+export interface Accueil {
+  code: string
+  code_formation?: string
+  noms: string
+  sexe: string
+  lateralite_dominante?: number
+  age?: string
+  secteur?: string
+  consulteur: string
+  date: string
+  phone?: string
+  cni?: string
+  print_by: string
+  date_naissance: string
+  groupe?: string
+  adresse?: string
+  ville?: string
+  commantaire?: string
+  statut?: string
+  profession?: string
+  lieu_naissance?: string
+  nationnalite?: string
+  ethnie?: string
+  religion?: string
+  e_matrimobial?: string
+  urgence?: string
+  contact_urgence?: string
+  image?: string
+  type_patient?: string
+  Premiere_fois_UPEC?: number
+  nom_mere?: string
+  nom_pere?: string
+  plan_comptable?: number
+  id_assurance?: number
+  matricule?: string
+  categorie?: number
+  id_type_armee?: number
+  id_grade_armee?: number
+}
+
 // ====================== CLIENT ======================
 class ApiClient {
   private client: AxiosInstance
@@ -179,7 +221,11 @@ export class HospitalApiService {
 
   // Recettes
   static createRecette(recette: Recette) { return apiClient.post<Recette>(API_ENDPOINTS.RECETTES.BASE, recette) }
-  static getRecettes(skip = 0, limit = 100) { return apiClient.get<Recette[]>(API_ENDPOINTS.RECETTES.BASE, { params: { skip, limit } }) }
+  // Allow optional filters (e.g. date_min, date_max) to be passed to the recettes endpoint
+  static getRecettes(skip = 0, limit = 100, filters?: Record<string, any>) {
+    const params = { skip, limit, ...(filters || {}) }
+    return apiClient.get<Recette[]>(API_ENDPOINTS.RECETTES.BASE, { params })
+  }
   static getRecette(numero: number) { return apiClient.get<Recette>(API_ENDPOINTS.RECETTES.BY_ID(numero)) }
   static updateRecette(numero: number, recette: Recette) { return apiClient.put<Recette>(API_ENDPOINTS.RECETTES.BY_ID(numero), recette) }
   static deleteRecette(numero: number) { return apiClient.delete(API_ENDPOINTS.RECETTES.BY_ID(numero)) }
@@ -197,4 +243,18 @@ export class HospitalApiService {
   static getPharmacieAFacturerItem(id: number) { return apiClient.get<PharmacieAFacturer>(API_ENDPOINTS.PHARMACIE_A_FACTURER.BY_ID(id)) }
   static updatePharmacieAFacturer(id: number, item: PharmacieAFacturer) { return apiClient.put<PharmacieAFacturer>(API_ENDPOINTS.PHARMACIE_A_FACTURER.BY_ID(id), item) }
   static deletePharmacieAFacturer(id: number) { return apiClient.delete(API_ENDPOINTS.PHARMACIE_A_FACTURER.BY_ID(id)) }
+
+  // Accueil (patients enregistrés à l'accueil)
+  static createAccueil(accueil: Accueil) { return apiClient.post<Accueil>(API_ENDPOINTS.ACCUEIL.BASE, accueil) }
+  static getAccueilList(skip = 0, limit = 100) { return apiClient.get<Accueil[]>(API_ENDPOINTS.ACCUEIL.BASE, { params: { skip, limit } }) }
+  static getAccueil(code: string) { return apiClient.get<Accueil>(API_ENDPOINTS.ACCUEIL.BY_CODE(code)) }
+  static updateAccueil(code: string, accueil: Accueil) { return apiClient.put<Accueil>(API_ENDPOINTS.ACCUEIL.BY_CODE(code), accueil) }
+  static deleteAccueil(code: string) { return apiClient.delete(API_ENDPOINTS.ACCUEIL.BY_CODE(code)) }
+
+  // Stats / Dashboard
+  // Accept optional query params (date_min, date_max, etc.) to compute filtered stats server-side
+  static getDashboardStats(filters?: Record<string, any>) {
+    const config = filters ? { params: filters } : undefined
+    return apiClient.get<Record<string, any>>(API_ENDPOINTS.STATS.BASE, config)
+  }
 }

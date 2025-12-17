@@ -1,29 +1,11 @@
 <template>
-  <div class="h-100 d-flex align-center justify-md-space-between justify-center flex-wrap gap-4">
-    <!-- 👉 Footer: left content -->
-    <span class="d-flex align-center text-body-1">
-      &copy;
-      {{ new Date().getFullYear() }}
-      <span class="ms-1">
-        <strong>GEC Soft</strong>
-      </span>
+  <div class="h-100 d-flex align-center justify-center text-center flex-wrap gap-4 pa-3">
+    <!-- 👉 Footer: content centered -->
+    <span class="text-body-1">
+      &copy; {{ new Date().getFullYear() }}
+      <strong class="ms-1">GCM Soft</strong>
       <span class="mx-1">-</span>
       <span>Tous droits réservés</span>
-    </span>
-
-    <!-- 👉 Footer: right content -->
-    <span class="d-md-flex gap-x-4 text-primary d-none align-center">
-      <a href="#" class="text-body-2 text-disabled" @click.prevent>
-        Version 1.0.0
-      </a>
-      <VDivider vertical class="mx-2" />
-      <a href="#" class="text-body-2 text-disabled" @click.prevent>
-        Aide
-      </a>
-      <VDivider vertical class="mx-2" />
-      <a href="#" class="text-body-2 text-disabled" @click.prevent>
-        Contact
-      </a>
     </span>
   </div>
 </template>

@@ -16,17 +16,21 @@ export default defineComponent({
     syncRef(isOverlayNavActive, isLayoutOverlayVisible)
 
     return () => {
-      // 👉 Vertical nav
-      const verticalNav = h(
-        VerticalNav,
-        { isOverlayNavActive: isOverlayNavActive.value, toggleIsOverlayNavActive },
-        {
-          'nav-header': () => slots['vertical-nav-header']?.({ toggleIsOverlayNavActive }),
-          'before-nav-items': () => slots['before-vertical-nav-items']?.(),
-          'default': () => slots['vertical-nav-content']?.(),
-          'after-nav-items': () => slots['after-vertical-nav-items']?.(),
-        },
-      )
+      // 👉 Vertical nav (only render if there is nav content)
+      const hasVerticalNavContent = Boolean(slots['vertical-nav-content'] && slots['vertical-nav-content']())
+
+      const verticalNav = hasVerticalNavContent
+        ? h(
+          VerticalNav,
+          { isOverlayNavActive: isOverlayNavActive.value, toggleIsOverlayNavActive },
+          {
+            'nav-header': () => slots['vertical-nav-header']?.({ toggleIsOverlayNavActive }),
+            'before-nav-items': () => slots['before-vertical-nav-items']?.(),
+            'default': () => slots['vertical-nav-content']?.(),
+            'after-nav-items': () => slots['after-vertical-nav-items']?.(),
+          },
+        )
+        : null
 
       // 👉 Navbar
       const navbar = h(
@@ -71,29 +75,36 @@ export default defineComponent({
         },
       )
 
-      return h(
-        'div',
-        {
-          class: [
-            'layout-wrapper layout-nav-type-vertical layout-navbar-static layout-footer-static layout-content-width-fluid',
-            mdAndDown.value && 'layout-overlay-nav',
-            route.meta.layoutWrapperClasses,
+      // Build wrapper classes: include vertical nav class only if we have nav
+      const wrapperClasses = [
+        'layout-wrapper',
+        hasVerticalNavContent && 'layout-nav-type-vertical',
+        'layout-navbar-static',
+        'layout-footer-static',
+        'layout-content-width-fluid',
+        mdAndDown.value && 'layout-overlay-nav',
+        route.meta.layoutWrapperClasses,
+      ]
+
+      const children = []
+
+      if (hasVerticalNavContent && verticalNav) children.push(verticalNav)
+
+      children.push(
+        h(
+          'div',
+          { class: 'layout-content-wrapper' },
+          [
+            navbar,
+            main,
+            footer,
           ],
-        },
-        [
-          verticalNav,
-          h(
-            'div',
-            { class: 'layout-content-wrapper' },
-            [
-              navbar,
-              main,
-              footer,
-            ],
-          ),
-          layoutOverlay,
-        ],
+        ),
       )
+
+      children.push(layoutOverlay)
+
+      return h('div', { class: wrapperClasses }, children)
     }
   },
 })

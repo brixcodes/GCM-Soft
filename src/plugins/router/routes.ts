@@ -1,5 +1,5 @@
 export const routes = [
-  { path: '/', redirect: '/dashboard' },
+  { path: '/', redirect: '/home' },
   {
     path: '/',
     component: () => import('@/layouts/default.vue'),
@@ -23,6 +23,10 @@ export const routes = [
       {
         path: 'account-settings',
         component: () => import('@/pages/account-settings.vue'),
+      },
+      {
+        path: 'home',
+        component: () => import('@/pages/home.vue'),
       },
     ],
   },
